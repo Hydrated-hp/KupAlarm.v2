@@ -8,8 +8,32 @@ let questionIndex = 0;
 let streak = 0;
 let totalAnswered = 0;
 
-// Stats per difficulty
-let stats = { easy: [], medium: [], hard: [], extreme: [] };
+// ===== WEEKLY STATS STORAGE (FIXED) =====
+function getWeekKey(){
+  const now = new Date();
+  const firstDay = new Date(now.getFullYear(), 0, 1);
+  const pastDays = Math.floor((now - firstDay) / (24*60*60*1000));
+  const week = Math.ceil((pastDays + firstDay.getDay() + 1)/7);
+  return `${now.getFullYear()}-W${week}`;
+}
+
+function loadStats(){
+  const saved = localStorage.getItem("stats_" + getWeekKey());
+  return saved ? JSON.parse(saved) : {
+    easy: [],
+    medium: [],
+    hard: [],
+    extreme: []
+  };
+}
+
+function saveStats(){
+  localStorage.setItem("stats_" + getWeekKey(), JSON.stringify(stats));
+}
+
+// initialize stats
+let stats = loadStats();
+
 
 // Question bank
 const questionBank = {
@@ -93,7 +117,6 @@ function startAlarm(diff){
   startTime = Date.now();
   attempts = 0;
 
-  // Random questions from bank
   let numQ = diff=="easy"?2: diff=="medium"?3: diff=="hard"?4:5;
   questions = getRandomQuestions(diff, numQ);
   questionIndex=0;
@@ -176,7 +199,11 @@ function stopAlarm(){
   sound.pause(); sound.currentTime=0;
 
   let timeTaken = ((Date.now()-startTime)/1000).toFixed(2);
+
+  // ✅ SAVE STATS WEEKLY
   stats[currentDifficulty].push(Number(timeTaken));
+  saveStats();
+
   totalAnswered++;
   if(timeTaken<30) streak++; else streak=0;
 
@@ -200,7 +227,7 @@ function updateStats(){
   const box=document.getElementById("statsBox");
   box.style.display="block";
 
-  let fastest=Math.min(...stats[currentDifficulty].length?stats[currentDifficulty]:[0]);
+  let fastest=Math.min(...(stats[currentDifficulty].length?stats[currentDifficulty]:[0]));
   let average = stats[currentDifficulty].length? (stats[currentDifficulty].reduce((a,b)=>a+b,0)/stats[currentDifficulty].length).toFixed(2):0;
 
   document.getElementById("fastest").innerText="Fastest ("+currentDifficulty+"): "+fastest+"s";
