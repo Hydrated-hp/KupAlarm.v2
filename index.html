@@ -37,11 +37,11 @@
     <div id="alarmList"></div>
 
     <button onclick="toggleStats()">View Stats</button>
-    <div id="statsBox">
+    <div id="statsBox" style="display:none;">
       <p id="fastest"></p>
       <p id="average"></p>
       <p id="attempts"></p>
-      <p id="lastTime"></p>
+      <p id="lastTimeStats"></p>
       <canvas id="statsChart" width="400" height="200"></canvas>
       <p id="streak"></p>
       <p id="totalAnswered"></p>
@@ -67,14 +67,13 @@
     <h2 id="question"></h2>
     <div id="choices"></div>
     <p id="questionProgress"></p>
-    <!-- Snooze button removed -->
   </div>
 
-  <div id="resultBox">
+  <div id="resultBox" style="display:none;">
     <h2>Alarm Stopped ✅</h2>
     <p id="timeTaken"></p>
     <p id="attemptsResult"></p>
-    <p id="lastTime"></p>
+    <p id="lastTimeResult"></p>
     <button onclick="closeAlarm()">Close</button>
   </div>
 </div>
