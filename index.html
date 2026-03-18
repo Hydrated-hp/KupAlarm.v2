@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KupAlarm: Smart Alarm</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- MAIN PAGE -->
+<div id="mainPage">
+  <div class="container">
+
+    <!-- STUDY INFO -->
+    <div class="study-info">
+      <h2>KupAlarm: Smart Alarm with Question-Based Dismissal</h2>
+      <p><strong>Objectives:</strong></p>
+      <ul>
+        <li>Stay alert upon waking by answering a question.</li>
+        <li>Reduce oversleeping by making snooze harder.</li>
+        <li>Choose difficulty levels: easy, medium, hard, extreme.</li>
+        <li>Track your performance over time.</li>
+      </ul>
+    </div>
+
+    <!-- ALARM SETUP -->
+    <input type="time" id="alarmTime">
+    <select id="difficulty">
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+      <option value="extreme">Extreme</option>
+    </select>
+    <button onclick="addAlarm()">Add Alarm</button>
+
+    <h3>Your Alarms</h3>
+    <div id="alarmList"></div>
+
+    <button onclick="toggleStats()">View Stats</button>
+    <div id="statsBox">
+      <p id="fastest"></p>
+      <p id="average"></p>
+      <p id="attempts"></p>
+      <p id="lastTime"></p>
+      <canvas id="statsChart" width="400" height="200"></canvas>
+      <p id="streak"></p>
+      <p id="totalAnswered"></p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ALARM SCREEN -->
+<div id="alarmScreen" class="alarm-screen">
+  <h1>Alarm Active ⏰</h1>
+
+  <video id="alarmVideo" loop playsinline>
+    <source src="IMG_1319.mp4" type="video/mp4">
+  </video>
+
+  <audio id="alarmSound" loop>
+    <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3">
+  </audio>
+
+  <!-- MULTIPLE CHOICE QUESTION BOX -->
+  <div id="questionBox">
+    <h2 id="question"></h2>
+    <div id="choices"></div>
+    <p id="questionProgress"></p>
+    <!-- Snooze button removed -->
+  </div>
+
+  <div id="resultBox">
+    <h2>Alarm Stopped ✅</h2>
+    <p id="timeTaken"></p>
+    <p id="attemptsResult"></p>
+    <p id="lastTime"></p>
+    <button onclick="closeAlarm()">Close</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
