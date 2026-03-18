@@ -25,7 +25,22 @@ input, select{
   border-radius:10px;
   outline:none;
 }
+/* Make all multiple choice buttons red */
+#choices button {
+  background: linear-gradient(45deg, #ff0000, #ff4d4d);
+  color: white;
+  border-radius: 12px;
+  padding: 10px 15px;
+  margin: 5px;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
 
+#choices button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #ff0000;
+}
 button{
   padding:10px 20px;
   border:none;
@@ -83,7 +98,57 @@ video{
   border-radius:15px;
   box-shadow:0 0 25px red;
 }
+/* Pulse animation for the video */
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 25px red; }
+  50% { transform: scale(1.05); box-shadow: 0 0 40px red; }
+  100% { transform: scale(1); box-shadow: 0 0 25px red; }
+}
 
+/* Apply pulse when alarm screen is active */
+.alarm-screen video {
+  animation: pulse 1s infinite;
+}/* Mobile Responsive Adjustments */
+@media screen and (max-width: 480px) {
+  body {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .container {
+    width: 90%;
+    padding: 20px;
+    border-radius: 15px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+  }
+
+  button {
+    padding: 10px 15px;
+    font-size: 14px;
+  }
+
+  video {
+    width: 90%;
+    max-width: 300px;
+  }
+
+  #choices button {
+    width: 45%;
+    margin: 5px 2.5%;
+    font-size: 13px;
+    padding: 8px 5px;
+  }
+
+  .study-info {
+    font-size: 13px;
+    padding: 10px;
+  }
+}
 h1{
   text-shadow:0 0 10px cyan;
 }
