@@ -25,7 +25,8 @@ input, select{
   border-radius:10px;
   outline:none;
 }
-/* Make all multiple choice buttons red */
+
+/* Multiple choice buttons red */
 #choices button {
   background: linear-gradient(45deg, #ff0000, #ff4d4d);
   color: white;
@@ -41,6 +42,7 @@ input, select{
   transform: scale(1.05);
   box-shadow: 0 0 15px #ff0000;
 }
+
 button{
   padding:10px 20px;
   border:none;
@@ -98,6 +100,7 @@ video{
   border-radius:15px;
   box-shadow:0 0 25px red;
 }
+
 /* Pulse animation for the video */
 @keyframes pulse {
   0% { transform: scale(1); box-shadow: 0 0 25px red; }
@@ -108,7 +111,9 @@ video{
 /* Apply pulse when alarm screen is active */
 .alarm-screen video {
   animation: pulse 1s infinite;
-}/* Mobile Responsive Adjustments */
+}
+
+/* Mobile Responsive Adjustments */
 @media screen and (max-width: 480px) {
   body {
     padding: 10px;
@@ -149,6 +154,7 @@ video{
     padding: 10px;
   }
 }
+
 h1{
   text-shadow:0 0 10px cyan;
 }
