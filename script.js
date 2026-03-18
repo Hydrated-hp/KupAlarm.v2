@@ -1,3 +1,4 @@
+// ===== ALARM & QUESTION SYSTEM =====
 let alarms = [];
 let currentAnswer;
 let currentDifficulty;
@@ -8,32 +9,8 @@ let questionIndex = 0;
 let streak = 0;
 let totalAnswered = 0;
 
-// ===== WEEKLY STATS STORAGE (FIXED) =====
-function getWeekKey(){
-  const now = new Date();
-  const firstDay = new Date(now.getFullYear(), 0, 1);
-  const pastDays = Math.floor((now - firstDay) / (24*60*60*1000));
-  const week = Math.ceil((pastDays + firstDay.getDay() + 1)/7);
-  return `${now.getFullYear()}-W${week}`;
-}
-
-function loadStats(){
-  const saved = localStorage.getItem("stats_" + getWeekKey());
-  return saved ? JSON.parse(saved) : {
-    easy: [],
-    medium: [],
-    hard: [],
-    extreme: []
-  };
-}
-
-function saveStats(){
-  localStorage.setItem("stats_" + getWeekKey(), JSON.stringify(stats));
-}
-
-// initialize stats
-let stats = loadStats();
-
+// Stats per difficulty (weekly)
+let stats = { easy: [], medium: [], hard: [], extreme: [] };
 
 // Question bank
 const questionBank = {
@@ -91,7 +68,7 @@ function deleteAlarm(i){
   renderAlarms();
 }
 
-// Time check every second
+// Check alarm every second
 setInterval(()=>{
   let now = new Date();
   let current = String(now.getHours()).padStart(2,'0')+":"+String(now.getMinutes()).padStart(2,'0');
@@ -117,6 +94,7 @@ function startAlarm(diff){
   startTime = Date.now();
   attempts = 0;
 
+  // Random questions from bank
   let numQ = diff=="easy"?2: diff=="medium"?3: diff=="hard"?4:5;
   questions = getRandomQuestions(diff, numQ);
   questionIndex=0;
@@ -166,7 +144,6 @@ function showQuestion(){
     let btn = document.createElement("button");
     btn.innerText = choice;
     btn.onclick = ()=>checkAnswer(choice);
-    btn.classList.add(currentDifficulty);
     choicesDiv.appendChild(btn);
   });
 }
@@ -182,15 +159,6 @@ function checkAnswer(user){
   }else alert("Incorrect! Try again 😈");
 }
 
-// Snooze challenge
-function snoozeChallenge(){
-  alert("Snooze Challenge! Harder question incoming 😈");
-  questions = getRandomQuestions("hard",2);
-  questionIndex=0;
-  startTime=Date.now();
-  showQuestion();
-}
-
 // Stop alarm
 function stopAlarm(){
   let video = document.getElementById("alarmVideo");
@@ -199,11 +167,7 @@ function stopAlarm(){
   sound.pause(); sound.currentTime=0;
 
   let timeTaken = ((Date.now()-startTime)/1000).toFixed(2);
-
-  // ✅ SAVE STATS WEEKLY
   stats[currentDifficulty].push(Number(timeTaken));
-  saveStats();
-
   totalAnswered++;
   if(timeTaken<30) streak++; else streak=0;
 
@@ -211,7 +175,7 @@ function stopAlarm(){
   document.getElementById("resultBox").style.display="block";
   document.getElementById("timeTaken").innerText="Time: "+timeTaken+"s";
   document.getElementById("attemptsResult").innerText="Attempts: "+attempts;
-  document.getElementById("lastTime").innerText="Last Alarm Time: "+timeTaken+"s";
+  document.getElementById("lastTimeResult").innerText="Last Alarm Time: "+timeTaken+"s";
 
   updateStats();
 }
@@ -222,28 +186,18 @@ function closeAlarm(){
   document.getElementById("mainPage").style.display="block";
 }
 
-// Update stats & chart
-function updateStats(){
-  const box=document.getElementById("statsBox");
-  box.style.display="block";
+// ===== STATS SYSTEM =====
+function getAverage(arr){ return arr.length? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2):0; }
 
-  let fastest=Math.min(...(stats[currentDifficulty].length?stats[currentDifficulty]:[0]));
-  let average = stats[currentDifficulty].length? (stats[currentDifficulty].reduce((a,b)=>a+b,0)/stats[currentDifficulty].length).toFixed(2):0;
-
-  document.getElementById("fastest").innerText="Fastest ("+currentDifficulty+"): "+fastest+"s";
-  document.getElementById("average").innerText="Average ("+currentDifficulty+"): "+average+"s";
-  document.getElementById("attempts").innerText="Total Runs ("+currentDifficulty+"): "+stats[currentDifficulty].length;
-  document.getElementById("lastTime").innerText="Last Alarm Time: "+(stats[currentDifficulty].slice(-1)[0]||0)+"s";
-  document.getElementById("streak").innerText="Current Streak (<30s): "+streak;
-  document.getElementById("totalAnswered").innerText="Total Alarms Answered: "+totalAnswered;
-
-  drawChart();
-}
-
-// Draw Chart.js
+let chartInstance = null;
 function drawChart(){
-  const ctx=document.getElementById("statsChart").getContext('2d');
-  new Chart(ctx,{
+  const canvas=document.getElementById("statsChart");
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+
+  if(chartInstance) chartInstance.destroy();
+
+  chartInstance = new Chart(ctx,{
     type:'bar',
     data:{
       labels:['Easy','Medium','Hard','Extreme'],
@@ -262,10 +216,25 @@ function drawChart(){
   });
 }
 
-function getAverage(arr){ return arr.length? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2):0; }
+function updateStats(){
+  document.getElementById("statsBox").style.display="block";
 
-// Toggle stats
+  document.getElementById("fastest").innerText="Fastest ("+currentDifficulty+"): "+Math.min(...(stats[currentDifficulty].length?stats[currentDifficulty]:[0]))+"s";
+  document.getElementById("average").innerText="Average ("+currentDifficulty+"): "+getAverage(stats[currentDifficulty])+"s";
+  document.getElementById("attempts").innerText="Total Runs ("+currentDifficulty+"): "+stats[currentDifficulty].length;
+  document.getElementById("lastTimeStats").innerText="Last Alarm Time: "+(stats[currentDifficulty].slice(-1)[0]||0)+"s";
+  document.getElementById("streak").innerText="Current Streak (<30s): "+streak;
+  document.getElementById("totalAnswered").innerText="Total Alarms Answered: "+totalAnswered;
+
+  drawChart();
+}
+
 function toggleStats(){
   let box=document.getElementById("statsBox");
-  box.style.display=box.style.display==="block"?"none":"block";
+  if(box.style.display==="block"){
+    box.style.display="none";
+  } else {
+    box.style.display="block";
+    setTimeout(drawChart,100); // redraw after visible
+  }
 }
